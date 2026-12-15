@@ -1,0 +1,35 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Album {
+  id        Int      @id @default(autoincrement())
+  name      String
+  createdAt DateTime @default(now())
+  photos    Photo[]
+}
+
+model Photo {
+  id        Int      @id @default(autoincrement())
+  albumId   Int
+  album     Album    @relation(fields: [albumId], references: [id], onDelete: Cascade)
+  filename  String
+  mimeType  String
+  caption   String   @default("")
+  position  Int      @default(0)
+  createdAt DateTime @default(now())
+
+  // Photo écartée du diaporama (automatiquement à l'import, ou à la main), avec la raison affichée
+  excluded        Boolean @default(false)
+  exclusionReason String  @default("")
+
+  // Empreinte perceptuelle (lib/phash.ts) pour repérer les doublons : "" = pas encore calculée, "-" = non comparable
+  hash String @default("")
+
+  @@index([albumId, position])
+}

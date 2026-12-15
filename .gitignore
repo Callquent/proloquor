@@ -1,0 +1,5 @@
+node_modules
+.next
+data/*
+!data/.gitkeep
+next-env.d.ts

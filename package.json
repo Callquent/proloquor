@@ -1,0 +1,36 @@
+{
+  "name": "proloquor",
+  "version": "0.2.0",
+  "private": true,
+  "engines": {
+    "node": ">=20.9.0"
+  },
+  "scripts": {
+    "dev": "prisma db push && next dev",
+    "build": "prisma generate && next build",
+    "start": "prisma db push && next start",
+    "db:push": "prisma db push",
+    "postinstall": "prisma generate",
+    "check": "node scripts/check-native.mjs",
+    "score": "node scripts/score.mjs"
+  },
+  "dependencies": {
+    "@prisma/client": "^5.22.0",
+    "archiver": "^7.0.1",
+    "jszip": "^3.10.1",
+    "next": "16.4.6",
+    "onnxruntime-node": "^1.22.0",
+    "pptxgenjs": "^4.0.1",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "sharp": "^0.34.4"
+  },
+  "devDependencies": {
+    "@types/archiver": "^6.0.3",
+    "@types/node": "^22",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "prisma": "^5.22.0",
+    "typescript": "^5"
+  }
+}
