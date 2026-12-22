@@ -1,5 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Diaporama photos">
-<rect x="54" y="54" width="404" height="404" rx="88" fill="none" stroke="#437ea6" stroke-width="44"/>
-<circle cx="338" cy="190" r="44" fill="#437ea6"/>
-<path d="M60 440 L196 252 L268 352 L330 282 L452 440 Z" fill="#437ea6"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="128" fill="#8a4fbf"/><g fill="none" stroke="#fff" color="#fff" stroke-width="32" stroke-linecap="round" stroke-linejoin="round"><rect x="86" y="116" width="340" height="278" rx="44"/><circle cx="204" cy="212" r="32" fill="currentColor" stroke="none"/><path d="M104 378L212 278L288 342L340 302L414 374"/></g></svg>
