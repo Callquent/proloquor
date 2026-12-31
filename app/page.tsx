@@ -41,7 +41,7 @@ export default function Home() {
   return (
     <main className="wrap">
       <div className="top">
-        <h1>Mes albums</h1>
+        <h1><img src={`${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/logo.svg`} alt="" width={36} height={36} style={{ verticalAlign: "middle", marginRight: 10 }} />Mes albums</h1>
       </div>
 
       <form className="form-line" onSubmit={create}>

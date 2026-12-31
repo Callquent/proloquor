@@ -1,66 +1,21 @@
-<p align="center"><img src="public/logo.svg" width="96" alt="Logo Proloquor (Photos)"></p>
-
-# Proloquor (Photos)
-
-**Des albums et des diaporamas de vos photos.**
-
-## Fonctionnalités
-
-- Albums, import et légendes.
-- Diaporama plein écran.
-- Export ZIP, PowerPoint ou OpenDocument.
-
-## Aperçu
-
-*Captures réalisées avec des données de démonstration.*
-
-### Mes albums
-
-![Mes albums](docs/captures/accueil.png)
-
-### Contenu d’un album
-
-![Contenu d’un album](docs/captures/album.png)
-
-### Sur téléphone
-
-<p align="center"><img src="docs/captures/mobile.png" width="300" alt="Proloquor (Photos) sur téléphone"></p>
-
-## Démarrage
-
-```bash
-npm install
-npm run dev
-```
-
-| Commande | Action |
-| --- | --- |
-| `npm run dev` | `prisma db push && next dev` |
-| `npm run build` | `prisma generate && next build` |
-| `npm run start` | `prisma db push && next start` |
-| `npm run db:push` | `prisma db push` |
-| `npm run postinstall` | `prisma generate` |
-| `npm run check` | `node scripts/check-native.mjs` |
-| `npm run score` | `node scripts/score.mjs` |
-
-## Documentation technique
+# Diaporama photos
 
 Next.js 16.4.6 + Prisma + SQLite. Albums, import de photos, légendes, diaporama plein écran, export ZIP / PowerPoint / OpenDocument.
 
 **Tout fonctionne en local** : aucun service externe, aucun téléchargement à l'exécution.
 
-### Lancer
+## Lancer
     npm install
     npm run dev
 
 `npm run check` vérifie que `sharp`, `onnxruntime-node` et le modèle fonctionnent sur la machine.
 Le fichier `.npmrc` empêche `onnxruntime-node` de télécharger des composants optionnels (GPU) pendant `npm install`.
 
-### Données
+## Données
 Dossier `data/` : base SQLite (`data/app.db`), photos (`data/uploads/`), miniatures (`data/cache/`, reconstructible).
 Sauvegarder `data/` suffit à tout sauvegarder.
 
-### Ce qui est contrôlé à l'import
+## Ce qui est contrôlé à l'import
 | Contrôle | Règle |
 |---|---|
 | Sens | Redressement d'après l'EXIF, sinon détection par un modèle local (voir ci-dessous). Rotation manuelle ↺ ↻ possible. |
@@ -72,7 +27,7 @@ n'importe quelle photo. Seuls les fichiers de format non pris en charge, de plus
 
 Le diaporama et les exports (ZIP, PowerPoint, OpenDocument) ne contiennent que les photos du diaporama.
 
-#### Contrôle de la qualité (réseau de neurones local)
+### Contrôle de la qualité (réseau de neurones local)
 `models/quality.onnx` (entraîné avec `quality.py`, MobileNetV3-small, 6,1 Mo) juge la photo entière en une seule passe : il prend
 l'image RGB réduite pour que son petit côté vaille 224 px (valeurs de 0 à 1, la normalisation ImageNet est faite dans le modèle)
 et renvoie **trois probabilités** entre 0 et 1, dans l'ordre
@@ -90,7 +45,7 @@ Réglages (variables d'environnement, `0` désactive le contrôle concerné) :
 L'ancien filtre de flou (`blur.onnx`, médiane du flou en pixels sur des carrés de 48 px) est remplacé : ses scripts d'entraînement
 restent dans `training/blur/` à titre d'archive.
 
-#### Détection du sens (modèle local)
+### Détection du sens (modèle local)
 Les photos avec une orientation EXIF (téléphones, appareils photo) sont redressées sans modèle, avec `sharp`.
 Pour celles qui n'en ont pas, seule l'analyse du contenu permet de deviner le sens : `models/orientation.onnx`
 est une version réduite du modèle open source [deep-image-orientation-detection](https://github.com/duartebarbosadev/deep-image-orientation-detection)
@@ -108,28 +63,28 @@ Une photo n'est tournée que si le modèle est sûr à 60 % ou plus (`ORIENTATIO
 Pour s'en passer : supprimer `models/orientation.onnx` (le redressement EXIF et les boutons ↺ ↻ restent disponibles).
 Autre emplacement : `ORIENTATION_MODEL_PATH`.
 
-### Variables d'environnement
+## Variables d'environnement
 `DATABASE_URL`, `DATA_DIR`, `BASE_PATH`, `STANDALONE` (voir `.env` et `next.config.mjs`),
 `QUALITY_BLUR_THRESHOLD`, `QUALITY_DARK_THRESHOLD`, `QUALITY_BRIGHT_THRESHOLD`, `QUALITY_IMAGE_SIZE`, `QUALITY_MODEL_PATH`, `ORIENTATION_MIN_CONFIDENCE`, `ORIENTATION_MODEL_PATH`, `ORIENTATION_IMAGE_SIZE`.
 
 En mode standalone, le dossier `models/` est copié avec le serveur ; il doit rester à côté de `server.js`.
 
-### Chargement des photos
+## Chargement des photos
 - Miniatures (640 px) pour les albums et versions 2200 px pour le diaporama, en WebP, générées à la première demande.
 - Les URLs d'images contiennent la version de la photo : le navigateur les garde sans les retélécharger.
 - Import : 3 photos en parallèle, barre de progression, un nouvel essai automatique en cas d'échec.
 
-### Export
+## Export
 Bouton « Exporter » dans un album :
 - **ZIP** : photos d'origine, numérotées dans l'ordre de l'album (`001 - légende.jpg`), en flux.
 - **PowerPoint (.pptx)** et **OpenDocument (.odp)** : une photo par diapositive 16:9 sur fond sombre, légende en bas.
   JPEG 1920 px max. Limite de 300 photos par présentation.
 
-### Dépannage
+## Dépannage
 `npm run check` indique ce qui ne se charge pas. Sous Windows : Visual C++ Redistributable x64, réinstallation de
 `node_modules`, projet hors d'un dossier OneDrive.
 
-### Logo
+## Logo
 Pictogramme simple (cadre, montagne, soleil), d'une seule couleur, dans `public/` (servi à la racine du site, derrière
 `BASE_PATH` s'il est défini) :
 | Fichier | Usage |
