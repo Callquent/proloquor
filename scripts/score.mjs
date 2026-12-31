@@ -4,7 +4,7 @@
 // QUALITY_BLUR_THRESHOLD, QUALITY_DARK_THRESHOLD, QUALITY_BRIGHT_THRESHOLD (0,5 par défaut, 0 désactive le contrôle).
 import fs from "node:fs";
 import path from "node:path";
-import { measureQuality, judgeQuality, thresholdsFromEnv, imageSizeFromEnv } from "../lib/quality.mjs";
+import { measureQuality, judgeQuality, thresholdsFromEnv, imageSizeFromEnv } from "../src/lib/server/quality.mjs";
 
 const files = process.argv.slice(2);
 if (!files.length) {
