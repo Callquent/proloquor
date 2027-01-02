@@ -2,8 +2,9 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { use, useCallback, useEffect, useRef, useState, type DragEvent, type FormEvent } from "react";
+import { use, useCallback, useEffect, useRef, useState, type DragEvent } from "react";
 import { jfetch, photoUrl, url } from "@/lib/api";
+import AlbumTitle from "@/components/album/AlbumTitle";
 import type { AlbumDetail, UploadResult } from "@/types/index";
 
 const CONCURRENCY = 3; // nombre de photos envoyées en parallèle
@@ -42,8 +43,7 @@ export default function AlbumPage({ params }: { params: Promise<{ id: string }> 
   const [exporting, setExporting] = useState<string | null>(null);
   const [progress, setProgress] = useState<Progress | null>(null);
   const [over, setOver] = useState(false);
-  const [renaming, setRenaming] = useState(false);
-  const [newName, setNewName] = useState("");
+  const [filter, setFilter] = useState<"all" | "in" | "out">("all");
 
   const load = useCallback(async () => {
     try {
@@ -56,6 +56,21 @@ export default function AlbumPage({ params }: { params: Promise<{ id: string }> 
   useEffect(() => {
     load();
   }, [load]);
+
+  useEffect(() => {
+    const close = (e: Event) => {
+      if (e instanceof KeyboardEvent && e.key !== "Escape") return;
+      document.querySelectorAll<HTMLDetailsElement>("details.menu[open]").forEach((d) => {
+        if (e instanceof KeyboardEvent || !d.contains(e.target as Node)) d.open = false;
+      });
+    };
+    document.addEventListener("pointerdown", close);
+    document.addEventListener("keydown", close);
+    return () => {
+      document.removeEventListener("pointerdown", close);
+      document.removeEventListener("keydown", close);
+    };
+  }, []);
 
   async function upload(files: FileList | File[]) {
     // Ordre naturel des noms de fichiers (IMG_2 avant IMG_10)
@@ -170,16 +185,14 @@ export default function AlbumPage({ params }: { params: Promise<{ id: string }> 
     if (!busy) upload(e.dataTransfer.files);
   }
 
-  async function rename(e: FormEvent) {
-    e.preventDefault();
+  async function rename(name: string) {
     try {
       await jfetch(`/api/albums/${id}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name: newName }),
+        body: JSON.stringify({ name }),
       });
-      setRenaming(false);
-      await load();
+      setAlbum((a) => (a ? { ...a, name } : a));
     } catch (err) {
       setError((err as Error).message);
     }
@@ -278,45 +291,68 @@ export default function AlbumPage({ params }: { params: Promise<{ id: string }> 
   const excludedCount = album.photos.length - included;
 
   return (
-    <main className="wrap">
+    <main
+      className={`wrap${over ? " dragging" : ""}`}
+      onDragOver={(e) => { e.preventDefault(); setOver(true); }}
+      onDragLeave={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) setOver(false); }}
+      onDrop={onDrop}
+    >
       <p><Link href="/" className="muted">← Mes albums</Link></p>
 
-      <div className="top">
-        {renaming ? (
-          <form className="actions" onSubmit={rename}>
-            <input type="text" value={newName} onChange={(e) => setNewName(e.target.value)} aria-label="Nom de l'album" autoFocus />
-            <button className="primary" type="submit">Enregistrer</button>
-            <button type="button" onClick={() => setRenaming(false)}>Annuler</button>
-          </form>
-        ) : (
-          <h1>{album.name}</h1>
-        )}
-        <div className="actions">
-          <Link className="btn primary" href={`/albums/${id}/play`} aria-disabled={included === 0}>
-            Lancer le diaporama
-          </Link>
-          {included > 0 && (
-            <details className="menu" ref={menu}>
-              <summary className="btn">{exporting ? "Préparation…" : "Exporter"}</summary>
-              <div className="menu-list">
-                <a className="btn" href={url(`/api/albums/${id}/export?format=zip`)} download onClick={() => { if (menu.current) menu.current.open = false; }}>
-                  Archive ZIP (photos du diaporama, d&apos;origine)
-                </a>
-                <button disabled={!!exporting} onClick={() => exportDeck("pptx")}>PowerPoint (.pptx)</button>
-                <button disabled={!!exporting} onClick={() => exportDeck("odp")}>OpenDocument (.odp)</button>
-              </div>
-            </details>
-          )}
-          <button onClick={() => { setNewName(album.name); setRenaming(true); }}>Renommer</button>
-          <button className="danger" onClick={removeAlbum}>Supprimer l&apos;album</button>
+      <header className="top">
+        <div className="heading">
+          <AlbumTitle name={album.name} onRename={rename} />
+          <p className="muted">
+            {album.photos.length} photo{album.photos.length > 1 ? "s" : ""} · {included} dans le diaporama
+          </p>
         </div>
-      </div>
+        <div className="actions">
+          {included > 0 && (
+            <>
+              <Link className="btn primary" href={`/albums/${id}/play`}>▶ Lancer le diaporama</Link>
+              <details className="menu" ref={menu}>
+                <summary className="btn">{exporting ? "Préparation…" : "Exporter ▾"}</summary>
+                <div className="menu-list">
+                  <button disabled={!!exporting} onClick={() => exportDeck("pptx")}>PowerPoint (.pptx)</button>
+                  <button disabled={!!exporting} onClick={() => exportDeck("odp")}>OpenDocument (.odp)</button>
+                  <a className="btn" href={url(`/api/albums/${id}/export?format=zip`)} download onClick={() => { if (menu.current) menu.current.open = false; }}>
+                    Photos d&apos;origine (.zip)
+                  </a>
+                </div>
+              </details>
+            </>
+          )}
+          <button onClick={() => input.current?.click()} disabled={busy}>
+            {busy ? "Envoi en cours…" : "+ Ajouter des photos"}
+          </button>
+          <details className="menu">
+            <summary className="btn" aria-label="Autres actions">⋯</summary>
+            <div className="menu-list">
+              <button className="danger" onClick={removeAlbum}>Supprimer l&apos;album</button>
+            </div>
+          </details>
+        </div>
+      </header>
 
-      {!empty && (
-        <p className="muted">
-          {album.photos.length} photo{album.photos.length > 1 ? "s" : ""} · {included} dans le diaporama
-          {excludedCount > 0 && `, ${excludedCount} écartée${excludedCount > 1 ? "s" : ""}`}
-        </p>
+      <input
+        ref={input}
+        type="file"
+        accept="image/*"
+        multiple
+        hidden
+        onChange={(e) => e.target.files && upload(e.target.files)}
+      />
+
+      {excludedCount > 0 && (
+        <div className="filters" role="group" aria-label="Filtrer les photos">
+          {([["all", "Toutes", album.photos.length], ["in", "Diaporama", included], ["out", "Écartées", excludedCount]] as const).map(
+            ([key, label, count]) => (
+              <button key={key} className={filter === key ? "on" : ""} aria-pressed={filter === key} onClick={() => setFilter(key)}>
+                {label} <span>{count}</span>
+              </button>
+            )
+          )}
+        </div>
       )}
 
       {error && <p className="error">{error}</p>}
@@ -326,27 +362,6 @@ export default function AlbumPage({ params }: { params: Promise<{ id: string }> 
         </ul>
       )}
 
-      <div
-        className={`drop${over ? " over" : ""}`}
-        onDragOver={(e) => { e.preventDefault(); setOver(true); }}
-        onDragLeave={() => setOver(false)}
-        onDrop={onDrop}
-      >
-        <p className="muted">Glissez vos photos ici (JPEG, PNG, WebP, GIF, AVIF, 25 Mo max chacune)</p>
-        <p className="muted">Les photos de travers sont redressées. Les photos floues, presque noires ou presque blanches sont importées mais écartées du diaporama : vous pouvez les y remettre à la main.</p>
-        <input
-          ref={input}
-          type="file"
-          accept="image/*"
-          multiple
-          hidden
-          onChange={(e) => e.target.files && upload(e.target.files)}
-        />
-        <button onClick={() => input.current?.click()} disabled={busy}>
-          {busy ? "Envoi en cours…" : "Choisir des photos"}
-        </button>
-      </div>
-
       {progress && (
         <div className="progress-line" role="status">
           <progress value={progress.fraction} max={1} />
@@ -355,10 +370,14 @@ export default function AlbumPage({ params }: { params: Promise<{ id: string }> 
       )}
 
       {empty ? (
-        <p className="muted">Cet album est vide. Ajoutez des photos pour lancer un diaporama.</p>
+        <button className="drop" onClick={() => input.current?.click()} disabled={busy}>
+          <strong>Ajouter vos premières photos</strong>
+          <span>Cliquez ou glissez-les ici (JPEG, PNG, WebP, GIF, AVIF, 25 Mo max chacune).</span>
+          <span>Les photos floues, noires ou blanches sont écartées du diaporama ; vous pouvez les y remettre.</span>
+        </button>
       ) : (
         <div className="grid">
-          {album.photos.map((p) => (
+          {album.photos.filter((p) => filter === "all" || excludedCount === 0 || p.excluded === (filter === "out")).map((p) => (
             <div className={`cell${p.excluded ? " excluded" : ""}`} key={p.id}>
               <div className="thumb">
                 <img src={photoUrl(p.id, p.version, "thumb")} alt={p.caption} loading="lazy" decoding="async" />

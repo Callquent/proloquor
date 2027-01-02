@@ -40,8 +40,6 @@ npm run dev
 | `npm run start` | `prisma db push && next start` |
 | `npm run db:push` | `prisma db push` |
 | `npm run postinstall` | `prisma generate` |
-| `npm run check` | `node scripts/check-native.mjs` |
-| `npm run score` | `node scripts/score.mjs` |
 
 ## Documentation technique
 
@@ -53,7 +51,6 @@ Next.js 16.4.6 + Prisma + SQLite. Albums, import de photos, légendes, diaporama
     npm install
     npm run dev
 
-`npm run check` vérifie que `sharp`, `onnxruntime-node` et le modèle fonctionnent sur la machine.
 Le fichier `.npmrc` empêche `onnxruntime-node` de télécharger des composants optionnels (GPU) pendant `npm install`.
 
 ### Données
@@ -83,12 +80,7 @@ ou très claire paraît aussi floue au réseau.
 Réglages (variables d'environnement, `0` désactive le contrôle concerné) :
 `QUALITY_BLUR_THRESHOLD`, `QUALITY_DARK_THRESHOLD`, `QUALITY_BRIGHT_THRESHOLD`, `QUALITY_IMAGE_SIZE` (petit côté, 224 par défaut ;
 à régler sur le `--size` de l'entraînement de `quality.py`),
-`QUALITY_MODEL_PATH`. Pour voir les trois probabilités de vos photos et régler les seuils :
-
-    npm run score -- photo1.jpg photo2.jpg
-
-L'ancien filtre de flou (`blur.onnx`, médiane du flou en pixels sur des carrés de 48 px) est remplacé : ses scripts d'entraînement
-restent dans `training/blur/` à titre d'archive.
+`QUALITY_MODEL_PATH`.
 
 #### Détection du sens (modèle local)
 Les photos avec une orientation EXIF (téléphones, appareils photo) sont redressées sans modèle, avec `sharp`.
@@ -126,7 +118,7 @@ Bouton « Exporter » dans un album :
   JPEG 1920 px max. Limite de 300 photos par présentation.
 
 ### Dépannage
-`npm run check` indique ce qui ne se charge pas. Sous Windows : Visual C++ Redistributable x64, réinstallation de
+Si `sharp` ou `onnxruntime-node` ne se charge pas, sous Windows : Visual C++ Redistributable x64, réinstallation de
 `node_modules`, projet hors d'un dossier OneDrive.
 
 ### Logo

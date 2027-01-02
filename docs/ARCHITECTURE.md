@@ -29,4 +29,4 @@ Un dossier n’existe que si l’application en a besoin.
 | Autres fichiers et dossiers | `kebab-case` |
 | Imports | alias `@/…` (= `src/`), relatif dans le même dossier |
 
-Les noms de routes (adresses) ne changent pas. Les dossiers techniques propres à une application (`scripts/`, `models/`, `training/`, `data/`) restent à la racine.
+Les noms de routes (adresses) ne changent pas. Les dossiers techniques propres à une application (`models/`, `data/`) restent à la racine.

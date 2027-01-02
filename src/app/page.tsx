@@ -51,8 +51,9 @@ export default function Home() {
           onChange={(e) => setName(e.target.value)}
           placeholder="Nom du nouvel album"
           aria-label="Nom du nouvel album"
+          maxLength={80}
         />
-        <button className="primary" type="submit">Créer l&apos;album</button>
+        <button className="primary" type="submit" disabled={!name.trim()}>Créer l&apos;album</button>
       </form>
 
       {error && <p className="error">{error}</p>}

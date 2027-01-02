@@ -12,7 +12,7 @@ export async function register() {
     console.error(
       "[diaporama] Préchargement du modèle ignoré :",
       e instanceof Error ? e.message : e,
-      "\n[diaporama] Lancez « npm run check » pour diagnostiquer les modules natifs (sharp, onnxruntime-node) et le modèle."
+      "\n[diaporama] Vérifiez les modules natifs (sharp, onnxruntime-node) et le dossier models/."
     );
   }
 }

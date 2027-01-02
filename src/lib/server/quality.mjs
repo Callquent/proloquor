@@ -6,7 +6,6 @@
 // DANS le modèle (quality.py) : ne surtout pas la refaire ici, le réseau recevrait des valeurs fausses.
 // QUALITY_IMAGE_SIZE doit valoir le --size de l'entraînement (quality.py : 256 par défaut) : le flou se juge à cette échelle.
 // Sortie : 3 probabilités entre 0 et 1, dans l'ordre QUALITY_CLASSES (flou, sombre, claire).
-// Ce module est partagé par l'application et par l'outil « npm run score ».
 import fs from "node:fs/promises";
 import path from "node:path";
 import sharp from "sharp";

@@ -107,7 +107,21 @@ export async function buildPptx(photos: ExportPhoto[], title: string): Promise<B
       });
     }
   }
-  return (await pptx.write({ outputType: "nodebuffer" })) as Buffer;
+  return repairPptx((await pptx.write({ outputType: "nodebuffer" })) as Buffer);
+}
+
+// pptxgenjs déclare un « slideMaster » par diapositive alors qu'un seul existe :
+// PowerPoint refuse alors d'ouvrir le fichier. On retire les déclarations sans fichier.
+async function repairPptx(data: Buffer): Promise<Buffer> {
+  const JSZip = pick(await import("jszip"));
+  const zip = await JSZip.loadAsync(data);
+  const types = "[Content_Types].xml";
+  const content: string = await zip.file(types).async("string");
+  zip.file(
+    types,
+    content.replace(/<Override PartName="\/([^"]+)"[^>]*\/>/g, (tag: string, part: string) => (zip.file(part) ? tag : ""))
+  );
+  return zip.generateAsync({ type: "nodebuffer", compression: "DEFLATE" });
 }
 
 /* ---------------------------------------------------------------- OpenDocument (.odp) */
